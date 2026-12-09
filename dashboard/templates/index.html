@@ -4,187 +4,30 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ZeroTrust IoT Security Dashboard</title>
+<title>IoT network dashboard</title>
 
 <style>
-* { box-sizing: border-box; }
-
-body {
-    margin: 0;
-    background: #0b1220;
-    color: #e2e8f0;
-    font-family: Arial, sans-serif;
-}
-
-header {
-    padding: 28px;
-    background: #111c30;
-    border-bottom: 1px solid #293750;
-}
-
-header h1 {
-    color: #38bdf8;
-    margin: 0 0 8px;
-}
-
-h2 { margin-top: 32px; }
-h3 { margin-top: 0; }
-
-main {
-    max-width: 1350px;
-    margin: auto;
-    padding: 24px;
-}
-
-.muted { color: #94a3b8; }
-.green { color: #4ade80; }
-.red { color: #fb7185; }
-.yellow { color: #facc15; }
-
-.grid {
-    display: grid;
-    grid-template-columns: repeat(
-        auto-fit, minmax(210px, 1fr)
-    );
-    gap: 16px;
-}
-
-.card, .panel {
-    background: #172338;
-    border: 1px solid #2b3c55;
-    border-radius: 12px;
-    padding: 20px;
-}
-
-.number {
-    font-size: 30px;
-    font-weight: bold;
-    margin-top: 12px;
-}
-
-button, .download {
-    display: inline-block;
-    padding: 11px 16px;
-    border: none;
-    border-radius: 7px;
-    color: white;
-    font-weight: bold;
-    cursor: pointer;
-    text-decoration: none;
-    margin: 5px 8px 5px 0;
-}
-
-button:disabled {
-    opacity: .35;
-    cursor: not-allowed;
-}
-
-.block { background: #dc2626; }
-.unblock { background: #16a34a; }
-.csv { background: #0284c7; }
-.pdf { background: #7c3aed; }
-
-.table-wrap {
-    overflow-x: auto;
-    background: #172338;
-    border: 1px solid #2b3c55;
-    border-radius: 12px;
-}
-
-table {
-    width: 100%;
-    border-collapse: collapse;
-}
-
-th, td {
-    padding: 12px;
-    border-bottom: 1px solid #334155;
-    text-align: left;
-    font-size: 14px;
-}
-
-th { color: #38bdf8; }
-
-.alert {
-    padding: 12px;
-    margin: 8px 0;
-    border-left: 4px solid #f59e0b;
-    background: #243047;
-    border-radius: 5px;
-}
-
-.chart-row {
-    display: grid;
-    grid-template-columns: 75px 1fr 45px;
-    align-items: center;
-    gap: 12px;
-    margin: 12px 0;
-}
-
-.track {
-    height: 20px;
-    background: #334155;
-    border-radius: 5px;
-    overflow: hidden;
-}
-
-.bar {
-    height: 100%;
-    background: #38bdf8;
-}
-
-.timeline-item {
-    padding: 14px;
-    border-left: 3px solid #38bdf8;
-    margin: 10px 0;
-    background: #1e2d44;
-    border-radius: 5px;
-}
-
-.timeline-item.drop {
-    border-color: #fb7185;
-}
-
-.timeline-item.access {
-    border-color: #4ade80;
-}
-
-.timeline-item p {
-    margin: 5px 0;
-}
-
-.section-note {
-    color: #94a3b8;
-    font-size: 13px;
-    line-height: 1.5;
-}
-
-.header-content {
-    max-width: 1350px;
-    margin: auto;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 20px;
-    flex-wrap: wrap;
-}
-
-.admin-info {
-    display: flex;
-    align-items: center;
-    gap: 15px;
-}
-
-.logout-btn {
-    background: #dc2626;
-    margin: 0;
-}
-
-@media (max-width: 600px) {
-    main { padding: 12px; }
-    header { padding: 18px; }
-    .number { font-size: 25px; }
-}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:#222;font:14px Arial,Helvetica,sans-serif}
+header{padding:18px 22px;background:#fff;border-bottom:1px solid #ddd}
+header h1{margin:0 0 7px;color:#222;font-size:22px;font-weight:600}
+h2{margin:24px 0 10px;font-size:17px;font-weight:600}
+h3{margin-top:0}
+main{max-width:1180px;margin:auto;padding:20px}
+.muted{color:#666}.green{color:#37664b}.red{color:#963d3d}.yellow{color:#80621d}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
+.card,.panel{padding:14px;background:#fff;border:1px solid #ddd;border-radius:2px}
+.number{margin-top:8px;font-size:23px;font-weight:600}
+button,.download{display:inline-block;margin:4px 6px 4px 0;padding:8px 10px;background:#f4f4f4;color:#222;border:1px solid #bbb;border-radius:2px;font-weight:400;cursor:pointer;text-decoration:none}
+button:disabled{opacity:.5;cursor:not-allowed}
+.block,.unblock,.csv,.pdf{background:#f4f4f4;color:#222;border-color:#bbb}
+.table-wrap{overflow:auto;background:#fff;border:1px solid #ddd}
+table{width:100%;border-collapse:collapse}
+th,td{padding:8px;text-align:left;border-bottom:1px solid #ddd}
+th{background:#f3f3f3;font-weight:600}
+.section-note{color:#555;line-height:1.5}
+input,select{padding:7px;border:1px solid #aaa;background:#fff;color:#222}
+@media(max-width:600px){header{padding:14px}main{padding:14px}.grid{grid-template-columns:1fr 1fr}}
 </style>
 </head>
 
@@ -193,7 +36,7 @@ th { color: #38bdf8; }
 <header>
     <div class="header-content">
         <div>
-            <h1>ZeroTrust IoT Security Dashboard</h1>
+            <h1>IoT network dashboard</h1>
             <p class="muted">
                 Live Network Monitoring, Access Control
                 & Security Analytics
