@@ -29,23 +29,27 @@ def save_alert(source, destination, ports):
         writer = csv.writer(file)
 
         if new_file:
-            writer.writerow([
-                "timestamp",
-                "attack_type",
-                "source_ip",
-                "destination_ip",
-                "unique_ports",
-                "ports"
-            ])
+            writer.writerow(
+                [
+                    "timestamp",
+                    "attack_type",
+                    "source_ip",
+                    "destination_ip",
+                    "unique_ports",
+                    "ports",
+                ]
+            )
 
-        writer.writerow([
-            datetime.now(timezone.utc).isoformat(),
-            "port_scan",
-            source,
-            destination,
-            len(ports),
-            ",".join(map(str, sorted(ports)))
-        ])
+        writer.writerow(
+            [
+                datetime.now(timezone.utc).isoformat(),
+                "port_scan",
+                source,
+                destination,
+                len(ports),
+                ",".join(map(str, sorted(ports))),
+            ]
+        )
 
 
 def process_packet(packet):
@@ -87,7 +91,7 @@ def process_packet(packet):
         f"[PORT SCAN ALERT] {source} -> {destination} "
         f"| Unique ports: {len(unique_ports)} "
         f"| Ports: {sorted(unique_ports)}",
-        flush=True
+        flush=True,
     )
 
 
@@ -103,12 +107,7 @@ def main():
     print("[INFO] Press Ctrl+C to stop", flush=True)
 
     try:
-        sniff(
-            iface=INTERFACE,
-            filter="tcp",
-            prn=process_packet,
-            store=False
-        )
+        sniff(iface=INTERFACE, filter="tcp", prn=process_packet, store=False)
     except KeyboardInterrupt:
         print("\n[STOPPED] Detector stopped")
 

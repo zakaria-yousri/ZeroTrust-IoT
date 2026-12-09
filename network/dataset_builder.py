@@ -1,4 +1,3 @@
-
 #!/usr/bin/env python3
 """
 ZeroTrust-IoT Labeled Dataset Builder V1
@@ -15,7 +14,6 @@ import math
 from collections import Counter
 from datetime import datetime
 from pathlib import Path
-
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 LOG_DIR = PROJECT_ROOT / "logs"
@@ -49,20 +47,14 @@ SUPPORTED_LABELS = {
 
 
 def parse_time(value):
-    return datetime.fromisoformat(
-        value.strip().replace("Z", "+00:00")
-    )
+    return datetime.fromisoformat(value.strip().replace("Z", "+00:00"))
 
 
 def load_csv(path):
     if not path.exists():
-        raise FileNotFoundError(
-            f"Required file not found: {path}"
-        )
+        raise FileNotFoundError(f"Required file not found: {path}")
 
-    with path.open(
-        "r", newline="", encoding="utf-8"
-    ) as file:
+    with path.open("r", newline="", encoding="utf-8") as file:
         return list(csv.DictReader(file))
 
 
@@ -72,35 +64,28 @@ def load_scenarios():
 
     for row in rows:
         if not row["end_time"]:
-            print(
-                f"[SKIP] Active scenario: "
-                f"{row['scenario_id']}"
-            )
+            print(f"[SKIP] Active scenario: " f"{row['scenario_id']}")
             continue
 
         if row["label"] not in SUPPORTED_LABELS:
-            print(
-                f"[SKIP] Unsupported label: "
-                f"{row['label']}"
-            )
+            print(f"[SKIP] Unsupported label: " f"{row['label']}")
             continue
 
         start = parse_time(row["start_time"])
         end = parse_time(row["end_time"])
 
         if end <= start:
-            print(
-                f"[SKIP] Invalid interval: "
-                f"{row['scenario_id']}"
-            )
+            print(f"[SKIP] Invalid interval: " f"{row['scenario_id']}")
             continue
 
-        scenarios.append({
-            "id": row["scenario_id"],
-            "label": row["label"],
-            "start": start,
-            "end": end,
-        })
+        scenarios.append(
+            {
+                "id": row["scenario_id"],
+                "label": row["label"],
+                "start": start,
+                "end": end,
+            }
+        )
 
     return scenarios
 
@@ -125,14 +110,10 @@ def valid_features(sample):
         value = float(sample[feature])
 
         if not math.isfinite(value):
-            raise ValueError(
-                f"Non-finite feature: {feature}"
-            )
+            raise ValueError(f"Non-finite feature: {feature}")
 
         if value < 0:
-            raise ValueError(
-                f"Negative feature: {feature}"
-            )
+            raise ValueError(f"Negative feature: {feature}")
 
         values[feature] = value
 
@@ -159,17 +140,13 @@ def build_dataset():
 
             seen_timestamps.add(timestamp)
 
-            scenario = find_scenario(
-                timestamp, scenarios
-            )
+            scenario = find_scenario(timestamp, scenarios)
 
             if scenario is None:
                 reasons["outside_or_overlapping"] += 1
                 continue
 
-            if sample["counters_reset"].strip().lower() in {
-                "true", "1", "yes"
-            }:
+            if sample["counters_reset"].strip().lower() in {"true", "1", "yes"}:
                 reasons["counter_reset"] += 1
                 continue
 
@@ -190,24 +167,17 @@ def build_dataset():
 
             # Only use samples consistent with the
             # expected traffic direction of each scenario.
-            if label == "normal" and not (
-                allowed > 0 and dropped == 0
-            ):
+            if label == "normal" and not (allowed > 0 and dropped == 0):
                 reasons["normal_mismatch"] += 1
                 continue
 
-            if label == "unauthorized_access" and not (
-                dropped > 0 and allowed == 0
-            ):
+            if label == "unauthorized_access" and not (dropped > 0 and allowed == 0):
                 reasons["unauthorized_mismatch"] += 1
                 continue
 
             # Other attack classes require dedicated
             # experiments and feature validation.
-            if label not in {
-                "normal",
-                "unauthorized_access"
-            }:
+            if label not in {"normal", "unauthorized_access"}:
                 reasons["unsupported_experiment"] += 1
                 continue
 
@@ -230,18 +200,12 @@ def build_dataset():
             reasons["invalid_sample"] += 1
             print(f"[WARNING] Invalid sample: {error}")
 
-    OUTPUT_FILE.parent.mkdir(
-        parents=True, exist_ok=True
-    )
+    OUTPUT_FILE.parent.mkdir(parents=True, exist_ok=True)
 
     # Rebuild from source files, so rerunning the
     # builder will not duplicate existing rows.
-    with OUTPUT_FILE.open(
-        "w", newline="", encoding="utf-8"
-    ) as file:
-        writer = csv.DictWriter(
-            file, fieldnames=OUTPUT_FIELDS
-        )
+    with OUTPUT_FILE.open("w", newline="", encoding="utf-8") as file:
+        writer = csv.DictWriter(file, fieldnames=OUTPUT_FIELDS)
         writer.writeheader()
         writer.writerows(accepted)
 
@@ -269,9 +233,7 @@ def build_dataset():
             "Not ready for supervised classification."
         )
 
-    scenario_counts = Counter(
-        row["scenario_id"] for row in accepted
-    )
+    scenario_counts = Counter(row["scenario_id"] for row in accepted)
 
     if len(scenario_counts) < 4:
         print(

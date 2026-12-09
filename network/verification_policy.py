@@ -35,11 +35,7 @@ def classify_change(expected, actual, authorization=None):
 
     action = authorization.get("action")
 
-    if (
-        action == "block"
-        and expected == "Allowed"
-        and actual == "Denied"
-    ):
+    if action == "block" and expected == "Allowed" and actual == "Denied":
         return "AUTHORIZED_CHANGE"
 
     return "VIOLATION"

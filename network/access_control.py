@@ -8,22 +8,28 @@ DEVICES = {
     "sensor": "10.0.0.12",
 }
 
+
 def ovs_command(*args):
     result = subprocess.run(
         ["/usr/bin/ovs-ofctl", "-O", "OpenFlow13", *args],
-        capture_output=True, text=True, timeout=5
+        capture_output=True,
+        text=True,
+        timeout=5,
     )
     if result.returncode != 0:
         raise RuntimeError(result.stderr.strip() or "OpenFlow command failed")
     return result.stdout
+
 
 def get_device_ip(device):
     if device not in DEVICES:
         raise ValueError("Unknown device")
     return DEVICES[device]
 
+
 def block_pairs(ip):
     return ((ip, SERVER_IP), (SERVER_IP, ip))
+
 
 def get_status(device="camera"):
     ip = get_device_ip(device)
@@ -49,8 +55,6 @@ def get_status(device="camera"):
     return "Unknown"
 
 
-
-
 def get_service_status(device, service):
     """
     Inspect effective OpenFlow policy for a device-to-server service.
@@ -58,10 +62,7 @@ def get_service_status(device, service):
     """
     ip = get_device_ip(device)
 
-    services = {
-        "icmp": ("icmp", None),
-        "http": ("tcp", 8080)
-    }
+    services = {"icmp": ("icmp", None), "http": ("tcp", 8080)}
 
     if service not in services:
         raise ValueError("Unknown service")
@@ -77,9 +78,7 @@ def get_service_status(device, service):
         match = line.split("actions=", 1)[0]
         action = line.split("actions=", 1)[1].strip().lower()
 
-        priority_match = __import__("re").search(
-            r"\bpriority=(\d+)", match
-        )
+        priority_match = __import__("re").search(r"\bpriority=(\d+)", match)
 
         if not priority_match:
             continue
@@ -134,28 +133,32 @@ def block_device(device="camera"):
     for src, dst in block_pairs(ip):
         rule = (
             "priority=300,ip,"
-            + "nw_src=" + src + ","
-            + "nw_dst=" + dst + ",actions=drop"
+            + "nw_src="
+            + src
+            + ","
+            + "nw_dst="
+            + dst
+            + ",actions=drop"
         )
         ovs_command("add-flow", SWITCH, rule)
     return get_status(device)
 
+
 def unblock_device(device="camera"):
     ip = get_device_ip(device)
     for src, dst in block_pairs(ip):
-        rule = (
-            "priority=300,ip,"
-            + "nw_src=" + src + ","
-            + "nw_dst=" + dst
-        )
+        rule = "priority=300,ip," + "nw_src=" + src + "," + "nw_dst=" + dst
         ovs_command("--strict", "del-flows", SWITCH, rule)
     return get_status(device)
+
 
 def block_camera():
     return block_device("camera")
 
+
 def unblock_camera():
     return unblock_device("camera")
+
 
 if __name__ == "__main__":
     try:
@@ -166,9 +169,8 @@ if __name__ == "__main__":
             action, device = args
         else:
             print(
-                "Usage: access_control.py "
-                "[status|block|unblock] [camera|sensor]",
-                file=sys.stderr
+                "Usage: access_control.py " "[status|block|unblock] [camera|sensor]",
+                file=sys.stderr,
             )
             sys.exit(1)
 
@@ -180,8 +182,6 @@ if __name__ == "__main__":
             print(unblock_device(device))
         else:
             raise ValueError("Invalid action")
-    except (
-        RuntimeError, ValueError, subprocess.TimeoutExpired, OSError
-    ) as error:
+    except (RuntimeError, ValueError, subprocess.TimeoutExpired, OSError) as error:
         print("Error:", error, file=sys.stderr)
         sys.exit(1)

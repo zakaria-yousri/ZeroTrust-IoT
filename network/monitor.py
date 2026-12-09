@@ -1,4 +1,3 @@
-
 import subprocess
 import csv
 import json
@@ -19,25 +18,12 @@ INTERVAL = 2
 
 
 def get_flow_stats():
-    command = [
-        "/usr/bin/ovs-ofctl",
-        "-O",
-        "OpenFlow13",
-        "dump-flows",
-        SWITCH
-    ]
+    command = ["/usr/bin/ovs-ofctl", "-O", "OpenFlow13", "dump-flows", SWITCH]
 
-    result = subprocess.run(
-        command,
-        capture_output=True,
-        text=True,
-        timeout=5
-    )
+    result = subprocess.run(command, capture_output=True, text=True, timeout=5)
 
     if result.returncode != 0:
-        raise RuntimeError(
-            result.stderr.strip() or "Cannot read switch"
-        )
+        raise RuntimeError(result.stderr.strip() or "Cannot read switch")
 
     allowed = 0
     dropped = 0
@@ -69,26 +55,17 @@ def get_flow_stats():
 def save_security_log(packets):
     LOG_DIR.mkdir(parents=True, exist_ok=True)
 
-    new_file = (
-        not SECURITY_LOG.exists()
-        or SECURITY_LOG.stat().st_size == 0
-    )
+    new_file = not SECURITY_LOG.exists() or SECURITY_LOG.stat().st_size == 0
 
-    with SECURITY_LOG.open(
-        "a",
-        newline="",
-        encoding="utf-8"
-    ) as file:
+    with SECURITY_LOG.open("a", newline="", encoding="utf-8") as file:
         writer = csv.writer(file)
 
         if new_file:
             writer.writerow(["Time", "Event", "Packets"])
 
-        writer.writerow([
-            datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
-            "Dropped Traffic",
-            packets
-        ])
+        writer.writerow(
+            [datetime.now().strftime("%Y-%m-%d %H:%M:%S"), "Dropped Traffic", packets]
+        )
 
 
 def save_traffic_stats(
@@ -100,7 +77,7 @@ def save_traffic_stats(
     dropped_packet_rate,
     byte_rate,
     flow_count,
-    drop_ratio
+    drop_ratio,
 ):
     LOG_DIR.mkdir(parents=True, exist_ok=True)
 
@@ -115,7 +92,7 @@ def save_traffic_stats(
         "dropped_packet_rate": round(dropped_packet_rate, 2),
         "byte_rate": round(byte_rate, 2),
         "flow_count": flow_count,
-        "drop_ratio": round(drop_ratio, 4)
+        "drop_ratio": round(drop_ratio, 4),
     }
 
     temp_file = TRAFFIC_FILE.with_suffix(".json.tmp")
@@ -176,11 +153,7 @@ def main():
 
                         if new_dropped > 0:
                             save_security_log(new_dropped)
-                            print(
-                                "Security Alert:",
-                                new_dropped,
-                                "new dropped packets"
-                            )
+                            print("Security Alert:", new_dropped, "new dropped packets")
 
                 save_traffic_stats(
                     allowed,
@@ -191,16 +164,22 @@ def main():
                     dropped_packet_rate,
                     byte_rate,
                     flow_count,
-                    drop_ratio
+                    drop_ratio,
                 )
 
                 print(
-                    "Allowed:", allowed,
-                    "| Dropped:", dropped,
-                    "| Allowed Rate:", round(allowed_packet_rate, 2),
-                    "| Drop Rate:", round(dropped_packet_rate, 2),
-                    "| Byte Rate:", round(byte_rate, 2),
-                    "| Flows:", flow_count
+                    "Allowed:",
+                    allowed,
+                    "| Dropped:",
+                    dropped,
+                    "| Allowed Rate:",
+                    round(allowed_packet_rate, 2),
+                    "| Drop Rate:",
+                    round(dropped_packet_rate, 2),
+                    "| Byte Rate:",
+                    round(byte_rate, 2),
+                    "| Flows:",
+                    flow_count,
                 )
 
                 last_allowed = allowed
@@ -212,7 +191,7 @@ def main():
                 RuntimeError,
                 subprocess.TimeoutExpired,
                 OSError,
-                ValueError
+                ValueError,
             ) as error:
                 print("Monitoring error:", error)
                 last_allowed = None

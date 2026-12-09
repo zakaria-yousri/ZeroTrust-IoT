@@ -1,4 +1,3 @@
-
 #!/usr/bin/env python3
 """
 ZeroTrust-IoT Scenario Labeler V1
@@ -40,28 +39,19 @@ def utc_now():
 def initialize_file():
     SCENARIO_FILE.parent.mkdir(parents=True, exist_ok=True)
 
-    if (
-        not SCENARIO_FILE.exists()
-        or SCENARIO_FILE.stat().st_size == 0
-    ):
-        with SCENARIO_FILE.open(
-            "w", newline="", encoding="utf-8"
-        ) as file:
+    if not SCENARIO_FILE.exists() or SCENARIO_FILE.stat().st_size == 0:
+        with SCENARIO_FILE.open("w", newline="", encoding="utf-8") as file:
             writer = csv.DictWriter(file, fieldnames=FIELDS)
             writer.writeheader()
 
 
 def read_scenarios():
-    with SCENARIO_FILE.open(
-        "r", newline="", encoding="utf-8"
-    ) as file:
+    with SCENARIO_FILE.open("r", newline="", encoding="utf-8") as file:
         return list(csv.DictReader(file))
 
 
 def write_scenarios(scenarios):
-    with SCENARIO_FILE.open(
-        "w", newline="", encoding="utf-8"
-    ) as file:
+    with SCENARIO_FILE.open("w", newline="", encoding="utf-8") as file:
         writer = csv.DictWriter(file, fieldnames=FIELDS)
         writer.writeheader()
         writer.writerows(scenarios)
@@ -70,10 +60,7 @@ def write_scenarios(scenarios):
 def start_scenario(args):
     scenarios = read_scenarios()
 
-    if any(
-        row["scenario_id"] == args.id
-        for row in scenarios
-    ):
+    if any(row["scenario_id"] == args.id for row in scenarios):
         print("[ERROR] Scenario ID already exists.")
         return 1
 
@@ -92,9 +79,7 @@ def start_scenario(args):
         "description": args.description,
     }
 
-    with SCENARIO_FILE.open(
-        "a", newline="", encoding="utf-8"
-    ) as file:
+    with SCENARIO_FILE.open("a", newline="", encoding="utf-8") as file:
         writer = csv.DictWriter(file, fieldnames=FIELDS)
         writer.writerow(scenario)
 
@@ -107,10 +92,7 @@ def start_scenario(args):
 def stop_scenario(args):
     scenarios = read_scenarios()
 
-    matching = [
-        row for row in scenarios
-        if row["scenario_id"] == args.id
-    ]
+    matching = [row for row in scenarios if row["scenario_id"] == args.id]
 
     if not matching:
         print("[ERROR] Scenario ID not found.")
@@ -139,25 +121,15 @@ def list_scenarios():
         return 0
 
     for row in scenarios:
-        status = (
-            "COMPLETED"
-            if row["end_time"]
-            else "RUNNING"
-        )
+        status = "COMPLETED" if row["end_time"] else "RUNNING"
 
-        print(
-            f"{row['scenario_id']} | "
-            f"{row['label']} | "
-            f"{status}"
-        )
+        print(f"{row['scenario_id']} | " f"{row['label']} | " f"{status}")
 
     return 0
 
 
 def main():
-    parser = argparse.ArgumentParser(
-        description="ZeroTrust-IoT Scenario Labeler"
-    )
+    parser = argparse.ArgumentParser(description="ZeroTrust-IoT Scenario Labeler")
 
     subparsers = parser.add_subparsers(
         dest="command",

@@ -1,13 +1,12 @@
-
 import subprocess
 import importlib.util
 
 WRITER_PATH = "/usr/local/sbin/zerotrust-authorization-writer.py"
 
+
 def record_authorization(device, action):
     spec = importlib.util.spec_from_file_location(
-        "zerotrust_authorization_writer",
-        WRITER_PATH
+        "zerotrust_authorization_writer", WRITER_PATH
     )
     if spec is None or spec.loader is None:
         raise RuntimeError("Trusted authorization writer unavailable")
@@ -16,15 +15,13 @@ def record_authorization(device, action):
     spec.loader.exec_module(module)
     module.record_authorization(device, action)
 
+
 import sys
 
 SWITCH = "s1"
 SERVER_IP = "10.0.0.100"
 
-DEVICES = {
-    "camera": "10.0.0.11",
-    "sensor": "10.0.0.12"
-}
+DEVICES = {"camera": "10.0.0.11", "sensor": "10.0.0.12"}
 
 
 def ovs_command(*args):
@@ -32,13 +29,11 @@ def ovs_command(*args):
         ["/usr/bin/ovs-ofctl", "-O", "OpenFlow13", *args],
         capture_output=True,
         text=True,
-        timeout=5
+        timeout=5,
     )
 
     if result.returncode != 0:
-        raise RuntimeError(
-            result.stderr.strip() or "OpenFlow command failed"
-        )
+        raise RuntimeError(result.stderr.strip() or "OpenFlow command failed")
 
     return result.stdout
 
@@ -56,10 +51,7 @@ def get_service_status(device, service):
     """
     ip = get_device_ip(device)
 
-    services = {
-        "icmp": ("icmp", None),
-        "http": ("tcp", 8080)
-    }
+    services = {"icmp": ("icmp", None), "http": ("tcp", 8080)}
 
     if service not in services:
         raise ValueError("Unknown service")
@@ -75,9 +67,7 @@ def get_service_status(device, service):
         match = line.split("actions=", 1)[0]
         action = line.split("actions=", 1)[1].strip().lower()
 
-        priority_match = __import__("re").search(
-            r"\bpriority=(\d+)", match
-        )
+        priority_match = __import__("re").search(r"\bpriority=(\d+)", match)
 
         if not priority_match:
             continue
@@ -127,10 +117,8 @@ def get_service_status(device, service):
     return "Unknown"
 
 
-
 def block_pairs(ip):
     return [(ip, SERVER_IP), (SERVER_IP, ip)]
-
 
 
 def get_status(device="camera"):
@@ -241,9 +229,8 @@ if __name__ == "__main__":
             action, device = args
         else:
             print(
-                "Usage: access_control.py "
-                "[status|block|unblock] [camera|sensor]",
-                file=sys.stderr
+                "Usage: access_control.py " "[status|block|unblock] [camera|sensor]",
+                file=sys.stderr,
             )
             sys.exit(1)
 
@@ -256,14 +243,6 @@ if __name__ == "__main__":
         else:
             raise ValueError("Invalid action")
 
-    except (
-        RuntimeError,
-        ValueError,
-        subprocess.TimeoutExpired,
-        OSError
-    ) as error:
+    except (RuntimeError, ValueError, subprocess.TimeoutExpired, OSError) as error:
         print("Error:", error, file=sys.stderr)
         sys.exit(1)
-
-
-

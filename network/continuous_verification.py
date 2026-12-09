@@ -33,32 +33,34 @@ def log_result(device, service, expected, actual, result):
         writer = csv.writer(file)
 
         if new_file:
-            writer.writerow([
-                "timestamp",
-                "device",
-                "service",
-                "expected",
-                "actual",
-                "result",
-            ])
+            writer.writerow(
+                [
+                    "timestamp",
+                    "device",
+                    "service",
+                    "expected",
+                    "actual",
+                    "result",
+                ]
+            )
 
-        writer.writerow([
-            datetime.now(timezone.utc).isoformat(),
-            device,
-            service,
-            expected,
-            actual,
-            result,
-        ])
+        writer.writerow(
+            [
+                datetime.now(timezone.utc).isoformat(),
+                device,
+                service,
+                expected,
+                actual,
+                result,
+            ]
+        )
 
 
 def verify_once():
     authorized_changes = load_authorized_changes()
 
     for device, services in EXPECTED_POLICY.items():
-        authorization = validate_block_authorization(
-            authorized_changes, device
-        )
+        authorization = validate_block_authorization(authorized_changes, device)
 
         for service, expected in services.items():
             try:
@@ -76,9 +78,7 @@ def verify_once():
                         "verified": True,
                     }
 
-                result = classify_change(
-                    expected, actual, verified_authorization
-                )
+                result = classify_change(expected, actual, verified_authorization)
             except Exception as error:
                 actual = f"ERROR: {error}"
                 result = "ERROR"

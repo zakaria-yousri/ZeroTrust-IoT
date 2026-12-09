@@ -1,4 +1,3 @@
-
 #!/usr/bin/env python3
 """
 ZeroTrust-IoT Dataset Collector
@@ -12,7 +11,6 @@ import json
 import time
 from pathlib import Path
 from datetime import datetime, timezone
-
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 
@@ -49,9 +47,7 @@ def read_traffic_stats():
         missing = [field for field in FIELDS if field not in data]
 
         if missing:
-            raise ValueError(
-                "Missing statistics fields: " + ", ".join(missing)
-            )
+            raise ValueError("Missing statistics fields: " + ", ".join(missing))
 
         return data
 
@@ -70,9 +66,7 @@ def initialize_dataset():
     DATASET_FILE.parent.mkdir(parents=True, exist_ok=True)
 
     if not DATASET_FILE.exists() or DATASET_FILE.stat().st_size == 0:
-        with DATASET_FILE.open(
-            "w", newline="", encoding="utf-8"
-        ) as file:
+        with DATASET_FILE.open("w", newline="", encoding="utf-8") as file:
             writer = csv.DictWriter(file, fieldnames=FIELDS)
             writer.writeheader()
 
@@ -84,9 +78,7 @@ def save_sample(data):
 
     sample = {field: data[field] for field in FIELDS}
 
-    with DATASET_FILE.open(
-        "a", newline="", encoding="utf-8"
-    ) as file:
+    with DATASET_FILE.open("a", newline="", encoding="utf-8") as file:
         writer = csv.DictWriter(file, fieldnames=FIELDS)
         writer.writerow(sample)
 
@@ -126,9 +118,7 @@ def main():
                     )
 
                     if sample_time.tzinfo is None:
-                        raise ValueError(
-                            "Timestamp must contain timezone information"
-                        )
+                        raise ValueError("Timestamp must contain timezone information")
 
                     sample_age = (
                         datetime.now(timezone.utc)
@@ -142,10 +132,7 @@ def main():
                         )
 
                     elif sample_age < -10:
-                        print(
-                            "[WARNING] Monitoring timestamp is "
-                            "in the future."
-                        )
+                        print("[WARNING] Monitoring timestamp is " "in the future.")
 
                     elif timestamp != last_timestamp:
                         save_sample(data)
