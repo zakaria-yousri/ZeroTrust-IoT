@@ -1,4 +1,3 @@
-
 #!/usr/bin/env python3
 """
 ZeroTrust-IoT Machine Learning Training V1
@@ -28,12 +27,9 @@ from sklearn.metrics import (
     precision_recall_fscore_support,
 )
 
-
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 
-DATASET_FILE = (
-    PROJECT_ROOT / "logs" / "labeled_dataset.csv"
-)
+DATASET_FILE = PROJECT_ROOT / "logs" / "labeled_dataset.csv"
 
 MODEL_DIR = PROJECT_ROOT / "ml" / "models"
 MODEL_FILE = MODEL_DIR / "random_forest_model.joblib"
@@ -65,13 +61,9 @@ TEST_SCENARIOS = {
 
 def load_dataset():
     if not DATASET_FILE.exists():
-        raise FileNotFoundError(
-            f"Dataset not found: {DATASET_FILE}"
-        )
+        raise FileNotFoundError(f"Dataset not found: {DATASET_FILE}")
 
-    with DATASET_FILE.open(
-        "r", newline="", encoding="utf-8"
-    ) as file:
+    with DATASET_FILE.open("r", newline="", encoding="utf-8") as file:
         rows = list(csv.DictReader(file))
 
     if not rows:
@@ -97,48 +89,33 @@ def prepare_data(rows):
             test_rows.append(row)
 
     if not train_rows or not test_rows:
-        raise ValueError(
-            "Training or testing data is missing."
-        )
+        raise ValueError("Training or testing data is missing.")
 
     train_labels = {r["label"] for r in train_rows}
     test_labels = {r["label"] for r in test_rows}
 
     if train_labels != set(LABELS):
-        raise ValueError(
-            "Training data must contain both classes."
-        )
+        raise ValueError("Training data must contain both classes.")
 
     if test_labels != set(LABELS):
-        raise ValueError(
-            "Testing data must contain both classes."
-        )
+        raise ValueError("Testing data must contain both classes.")
 
     def convert_features(selected_rows):
         matrix = np.array(
-            [
-                [float(row[feature]) for feature in FEATURES]
-                for row in selected_rows
-            ],
+            [[float(row[feature]) for feature in FEATURES] for row in selected_rows],
             dtype=float,
         )
 
         if not np.isfinite(matrix).all():
-            raise ValueError(
-                "Dataset contains invalid numeric values."
-            )
+            raise ValueError("Dataset contains invalid numeric values.")
 
         return matrix
 
     X_train = convert_features(train_rows)
-    y_train = np.array(
-        [row["label"] for row in train_rows]
-    )
+    y_train = np.array([row["label"] for row in train_rows])
 
     X_test = convert_features(test_rows)
-    y_test = np.array(
-        [row["label"] for row in test_rows]
-    )
+    y_test = np.array([row["label"] for row in test_rows])
 
     return (
         X_train,
@@ -171,15 +148,11 @@ def train_and_evaluate():
     print(f"Testing samples: {len(test_rows)}")
 
     print("\nTraining class distribution:")
-    for label, count in sorted(
-        Counter(y_train).items()
-    ):
+    for label, count in sorted(Counter(y_train).items()):
         print(f"  {label}: {count}")
 
     print("\nTesting class distribution:")
-    for label, count in sorted(
-        Counter(y_test).items()
-    ):
+    for label, count in sorted(Counter(y_test).items()):
         print(f"  {label}: {count}")
 
     model = RandomForestClassifier(
@@ -195,17 +168,13 @@ def train_and_evaluate():
 
     predictions = model.predict(X_test)
 
-    accuracy = accuracy_score(
-        y_test, predictions
-    )
+    accuracy = accuracy_score(y_test, predictions)
 
-    precision, recall, f1, _ = (
-        precision_recall_fscore_support(
-            y_test,
-            predictions,
-            labels=LABELS,
-            zero_division=0,
-        )
+    precision, recall, f1, _ = precision_recall_fscore_support(
+        y_test,
+        predictions,
+        labels=LABELS,
+        zero_division=0,
     )
 
     matrix = confusion_matrix(
@@ -241,9 +210,7 @@ def train_and_evaluate():
     for name, score in importance:
         print(f"  {name}: {score:.4f}")
 
-    MODEL_DIR.mkdir(
-        parents=True, exist_ok=True
-    )
+    MODEL_DIR.mkdir(parents=True, exist_ok=True)
 
     # Save the model together with its expected feature
     # order, so inference uses the same input structure.
@@ -257,9 +224,7 @@ def train_and_evaluate():
     joblib.dump(model_bundle, MODEL_FILE)
 
     report = {
-        "created_at": datetime.now(
-            timezone.utc
-        ).isoformat(),
+        "created_at": datetime.now(timezone.utc).isoformat(),
         "model": "RandomForestClassifier",
         "version": "1.0",
         "features": FEATURES,
@@ -269,22 +234,14 @@ def train_and_evaluate():
         "testing_samples": len(test_rows),
         "accuracy": float(accuracy),
         "precision_per_class": {
-            label: float(score)
-            for label, score in zip(LABELS, precision)
+            label: float(score) for label, score in zip(LABELS, precision)
         },
         "recall_per_class": {
-            label: float(score)
-            for label, score in zip(LABELS, recall)
+            label: float(score) for label, score in zip(LABELS, recall)
         },
-        "f1_per_class": {
-            label: float(score)
-            for label, score in zip(LABELS, f1)
-        },
+        "f1_per_class": {label: float(score) for label, score in zip(LABELS, f1)},
         "confusion_matrix": matrix.tolist(),
-        "feature_importance": {
-            name: float(score)
-            for name, score in importance
-        },
+        "feature_importance": {name: float(score) for name, score in importance},
         "limitations": [
             "Only four independent scenarios were collected.",
             "Only two traffic behavior classes are supported.",
@@ -294,9 +251,7 @@ def train_and_evaluate():
         ],
     }
 
-    with REPORT_FILE.open(
-        "w", encoding="utf-8"
-    ) as file:
+    with REPORT_FILE.open("w", encoding="utf-8") as file:
         json.dump(
             report,
             file,

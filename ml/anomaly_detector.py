@@ -1,4 +1,3 @@
-
 #!/usr/bin/env python3
 """
 ZeroTrust-IoT Live ML Detection Engine V3
@@ -30,25 +29,15 @@ from pathlib import Path
 import joblib
 import numpy as np
 
-
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 
-MODEL_FILE = (
-    PROJECT_ROOT / "ml" / "models"
-    / "random_forest_model.joblib"
-)
+MODEL_FILE = PROJECT_ROOT / "ml" / "models" / "random_forest_model.joblib"
 
-STATS_FILE = (
-    PROJECT_ROOT / "logs" / "traffic_stats.json"
-)
+STATS_FILE = PROJECT_ROOT / "logs" / "traffic_stats.json"
 
-DETECTION_LOG = (
-    PROJECT_ROOT / "logs" / "ml_detection_log.csv"
-)
+DETECTION_LOG = PROJECT_ROOT / "logs" / "ml_detection_log.csv"
 
-MIXED_LOG = (
-    PROJECT_ROOT / "logs" / "mixed_traffic_log.csv"
-)
+MIXED_LOG = PROJECT_ROOT / "logs" / "mixed_traffic_log.csv"
 
 FEATURES = [
     "allowed_packet_rate",
@@ -81,9 +70,7 @@ def utc_now():
 
 def load_model():
     if not MODEL_FILE.exists():
-        raise FileNotFoundError(
-            f"Model not found: {MODEL_FILE}"
-        )
+        raise FileNotFoundError(f"Model not found: {MODEL_FILE}")
 
     bundle = joblib.load(MODEL_FILE)
 
@@ -91,9 +78,7 @@ def load_model():
         raise ValueError("Invalid model bundle")
 
     if bundle.get("features") != FEATURES:
-        raise ValueError(
-            "Model feature order mismatch"
-        )
+        raise ValueError("Model feature order mismatch")
 
     model = bundle.get("model")
 
@@ -101,9 +86,7 @@ def load_model():
         raise ValueError("Model missing from bundle")
 
     if not hasattr(model, "predict_proba"):
-        raise ValueError(
-            "Model does not support predict_proba"
-        )
+        raise ValueError("Model does not support predict_proba")
 
     return model
 
@@ -120,9 +103,7 @@ def read_stats():
             data = json.load(file)
 
         if not isinstance(data, dict):
-            raise ValueError(
-                "Traffic statistics must be an object"
-            )
+            raise ValueError("Traffic statistics must be an object")
 
         return data
 
@@ -141,9 +122,7 @@ def extract_features(stats):
         value = float(stats[feature])
 
         if not math.isfinite(value) or value < 0:
-            raise ValueError(
-                f"Invalid feature: {feature}"
-            )
+            raise ValueError(f"Invalid feature: {feature}")
 
         values.append(value)
 
@@ -154,13 +133,9 @@ def extract_features(stats):
 
 
 def classify_traffic_state(stats):
-    allowed_rate = float(
-        stats["allowed_packet_rate"]
-    )
+    allowed_rate = float(stats["allowed_packet_rate"])
 
-    dropped_rate = float(
-        stats["dropped_packet_rate"]
-    )
+    dropped_rate = float(stats["dropped_packet_rate"])
 
     if allowed_rate == 0 and dropped_rate == 0:
         return "idle"
@@ -177,10 +152,7 @@ def prepare_csv(path, fieldnames):
         exist_ok=True,
     )
 
-    if (
-        not path.exists()
-        or path.stat().st_size == 0
-    ):
+    if not path.exists() or path.stat().st_size == 0:
         with path.open(
             "w",
             newline="",
@@ -236,9 +208,7 @@ def save_detection(stats, prediction, confidence):
 def save_mixed_traffic(stats):
     row = build_log_row(stats)
 
-    row["reason"] = (
-        "allowed_and_dropped_traffic"
-    )
+    row["reason"] = "allowed_and_dropped_traffic"
 
     append_csv(
         MIXED_LOG,
@@ -248,14 +218,10 @@ def save_mixed_traffic(stats):
 
 
 def parse_sample_time(timestamp):
-    sample_time = datetime.fromisoformat(
-        timestamp.replace("Z", "+00:00")
-    )
+    sample_time = datetime.fromisoformat(timestamp.replace("Z", "+00:00"))
 
     if sample_time.tzinfo is None:
-        raise ValueError(
-            "Sample timestamp has no timezone"
-        )
+        raise ValueError("Sample timestamp has no timezone")
 
     return sample_time
 
@@ -265,59 +231,39 @@ def process_sample(stats, model):
 
     sample_time = parse_sample_time(timestamp)
 
-    age = (
-        utc_now() - sample_time
-    ).total_seconds()
+    age = (utc_now() - sample_time).total_seconds()
 
     if age < -5 or age > MAX_SAMPLE_AGE:
-        print(
-            "[SKIP] Stale or future sample"
-        )
+        print("[SKIP] Stale or future sample")
         return
 
-    if str(
-        stats.get("counters_reset", False)
-    ).lower() in {
+    if str(stats.get("counters_reset", False)).lower() in {
         "true",
         "1",
         "yes",
     }:
-        print(
-            "[SKIP] OpenFlow counters reset"
-        )
+        print("[SKIP] OpenFlow counters reset")
         return
 
     X = extract_features(stats)
 
-    traffic_state = classify_traffic_state(
-        stats
-    )
+    traffic_state = classify_traffic_state(stats)
 
     if traffic_state == "idle":
-        print(
-            "[IDLE] No active traffic "
-            "- prediction skipped"
-        )
+        print("[IDLE] No active traffic " "- prediction skipped")
         return
 
     if traffic_state == "mixed":
         save_mixed_traffic(stats)
 
-        print(
-            "[MIXED] Allowed and dropped traffic "
-            "detected - prediction skipped"
-        )
+        print("[MIXED] Allowed and dropped traffic " "detected - prediction skipped")
         return
 
-    prediction = str(
-        model.predict(X)[0]
-    )
+    prediction = str(model.predict(X)[0])
 
     probabilities = model.predict_proba(X)[0]
 
-    confidence = float(
-        np.max(probabilities)
-    )
+    confidence = float(np.max(probabilities))
 
     save_detection(
         stats,
@@ -325,11 +271,7 @@ def process_sample(stats, model):
         confidence,
     )
 
-    status = (
-        "ALERT-CANDIDATE"
-        if prediction == "unauthorized_access"
-        else "NORMAL"
-    )
+    status = "ALERT-CANDIDATE" if prediction == "unauthorized_access" else "NORMAL"
 
     print(
         f"[{status}] "
@@ -354,9 +296,7 @@ def run_detector():
     )
 
     print("=" * 60)
-    print(
-        "ZeroTrust-IoT Live ML Detection Engine V3"
-    )
+    print("ZeroTrust-IoT Live ML Detection Engine V3")
     print("=" * 60)
 
     print("[READY] Random Forest model loaded")
@@ -375,9 +315,7 @@ def run_detector():
             stats = read_stats()
 
             if stats is None:
-                print(
-                    "[WAIT] Traffic stats unavailable"
-                )
+                print("[WAIT] Traffic stats unavailable")
 
             else:
                 try:
@@ -398,16 +336,12 @@ def run_detector():
                     OverflowError,
                     AttributeError,
                 ) as error:
-                    print(
-                        f"[WARNING] Invalid sample: {error}"
-                    )
+                    print(f"[WARNING] Invalid sample: {error}")
 
             time.sleep(POLL_INTERVAL)
 
     except KeyboardInterrupt:
-        print(
-            "\n[STOPPED] Detector stopped by user"
-        )
+        print("\n[STOPPED] Detector stopped by user")
 
 
 if __name__ == "__main__":
